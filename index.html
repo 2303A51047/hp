@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SRU Exam Portal — Sample Interface</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --muted:#6b7280; --accent:#1f6feb; --danger:#ef4444; --success:#10b981;
+      --glass: rgba(255,255,255,0.6);
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%); color:#0f172a}
+    .container{max-width:1100px; margin:36px auto; padding:20px}
+
+    header{display:flex; align-items:center; justify-content:space-between; gap:16px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:54px; height:54px; background:linear-gradient(135deg,var(--accent),#7c3aed); border-radius:12px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700}
+    h1{font-size:20px; margin:0}
+    p.lead{margin:0; color:var(--muted); font-size:13px}
+
+    .layout{display:grid; grid-template-columns: 1fr 320px; gap:18px; margin-top:18px}
+
+    .card{background:var(--card); border-radius:12px; padding:18px; box-shadow:0 6px 20px rgba(16,24,40,0.06)}
+
+    /* Question area */
+    .question-meta{display:flex; justify-content:space-between; align-items:center; gap:8px}
+    .q-number{font-weight:600; color:var(--accent)}
+    .q-text{margin-top:12px; font-size:16px}
+    .options{margin-top:14px; display:flex; flex-direction:column; gap:8px}
+    .option{border:1px solid #e6e9ef; padding:12px; border-radius:10px; cursor:pointer}
+    .option.selected{border-color:var(--accent); background:linear-gradient(90deg, rgba(31,111,235,0.06), rgba(124,58,237,0.03))}
+    .controls{display:flex; justify-content:space-between; gap:12px; margin-top:16px}
+    .btn{border:0; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:600}
+    .btn.ghost{background:transparent; color:var(--accent); border:1px solid rgba(31,111,235,0.12)}
+    .btn.primary{background:var(--accent); color:white}
+    .btn.warn{background:var(--danger); color:white}
+
+    /* Sidebar */
+    .sidebar{position:sticky; top:24px}
+    .timer{font-size:22px; font-weight:700; color:#0b1220}
+    .small{color:var(--muted); font-size:13px}
+    .progress-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:12px}
+    .q-box{background:#f3f4f6; border-radius:8px; padding:10px; text-align:center; cursor:pointer}
+    .q-box.answered{background:linear-gradient(90deg,var(--success),#34d399); color:#fff}
+
+    footer{margin-top:18px; display:flex; justify-content:space-between; align-items:center}
+    .note{color:var(--muted); font-size:13px}
+
+    /* Responsive */
+    @media (max-width:880px){
+      .layout{grid-template-columns: 1fr;}
+      .sidebar{position:static}
+    }
+
+    /* Result modal */
+    .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.5); z-index:50}
+    .modal.show{display:flex}
+    .modal-box{background:var(--card); border-radius:12px; padding:22px; width:min(520px,95%); text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">SRU</div>
+        <div>
+          <h1>SRU Exam Portal</h1>
+          <p class="lead">Practice / Mock exam interface — Responsive, accessible, and simple.</p>
+        </div>
+      </div>
+      <div>
+        <small class="small">Student: <strong>BOLLAM PAVAN ADHITYA</strong></small>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- MAIN -->
+      <section class="card" id="mainCard" aria-live="polite">
+        <div class="question-meta">
+          <div>
+            <div class="q-number" id="qNumber">Question 1 of 10</div>
+            <div class="small" id="qSection">Unit: Database Systems</div>
+          </div>
+          <div class="small">Marks: <strong id="qMarks">2</strong></div>
+        </div>
+
+        <div class="q-text" id="qText">Loading question...</div>
+
+        <div class="options" id="options"></div>
+
+        <div class="controls">
+          <div style="display:flex; gap:8px">
+            <button class="btn ghost" id="prevBtn" aria-label="Previous">← Previous</button>
+            <button class="btn ghost" id="nextBtn" aria-label="Next">Next →</button>
+            <button class="btn ghost" id="markBtn">Mark for Review</button>
+          </div>
+
+          <div style="display:flex; gap:8px">
+            <button class="btn" id="clearBtn">Clear</button>
+            <button class="btn primary" id="submitBtn">Submit Exam</button>
+          </div>
+        </div>
+
+        <footer>
+          <div class="note">Tip: Use the number grid on the right to jump to a question. Answers auto-save to your browser.</div>
+          <div class="note">Status: <span id="statusText">In progress</span></div>
+        </footer>
+      </section>
+
+      <!-- SIDEBAR -->
+      <aside class="card sidebar">
+        <div>
+          <div class="small">Time Remaining</div>
+          <div class="timer" id="timer">00:30:00</div>
+          <div class="small" style="margin-top:8px">Questions</div>
+
+          <div class="progress-grid" id="qGrid" style="margin-top:10px"></div>
+
+          <div style="margin-top:12px; display:flex; gap:8px">
+            <button class="btn ghost" id="showAll">Show Summary</button>
+            <button class="btn warn" id="endEarly">End & Submit</button>
+          </div>
+
+          <hr style="margin:12px 0; border:none; border-top:1px solid #eef2ff"/>
+          <div>
+            <div class="small">Exam: <strong>Mid-term — DBMS</strong></div>
+            <div class="small">Duration: <strong id="totalTime">30 minutes</strong></div>
+            <div class="small">Questions: <strong id="totalQ">10</strong></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Result Modal -->
+  <div class="modal" id="resultModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 id="resultTitle">Exam Submitted</h2>
+      <p id="resultSummary">Calculating results...</p>
+      <div style="margin-top:14px">
+        <button class="btn primary" id="closeResult">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /***** Sample question set (you can replace this with a server payload) *****/
+    const QUESTIONS = [
+      {id:1, text:'What does DBMS stand for?', marks:2, section:'Unit 1', type:'mcq', options:['Database Management System','DataBase Manual System','Digital Base Management','None of the above'], answer:0},
+      {id:2, text:'Which normal form eliminates repeating groups?', marks:2, section:'Unit 2', type:'mcq', options:['1NF','2NF','3NF','BCNF'], answer:0},
+      {id:3, text:'Choose the SQL command to remove a table.', marks:2, section:'Unit 3', type:'mcq', options:['DROP TABLE','DELETE TABLE','REMOVE TABLE','TRUNCATE TABLE'], answer:0},
+      {id:4, text:'ACID properties relate to:', marks:2, section:'Unit 1', type:'mcq', options:['Transactions','Indexes','Views','Stored Procedures'], answer:0},
+      {id:5, text:'Which join returns only matching rows?', marks:2, section:'Unit 2', type:'mcq', options:['INNER JOIN','LEFT JOIN','RIGHT JOIN','FULL JOIN'], answer:0},
+      {id:6, text:'A primary key must be:', marks:2, section:'Unit 3', type:'mcq', options:['Unique and Not Null','May be Null','Duplicate allowed','Optional'], answer:0},
+      {id:7, text:'Which of these is a NoSQL DB?', marks:2, section:'Unit 4', type:'mcq', options:['MongoDB','MySQL','PostgreSQL','SQLite'], answer:0},
+      {id:8, text:'Index improves:', marks:2, section:'Unit 2', type:'mcq', options:['Query performance','Storage capacity','Security','None'], answer:0},
+      {id:9, text:'Transaction rollback is used to:', marks:2, section:'Unit 1', type:'mcq', options:['Undo changes','Commit changes','Read data','Lock tables'], answer:0},
+      {id:10, text:'Which SQL clause groups rows?', marks:2, section:'Unit 3', type:'mcq', options:['GROUP BY','ORDER BY','HAVING','WHERE'], answer:0}
+    ];
+
+    const STATE = {
+      totalQ: QUESTIONS.length,
+      current: 0,
+      answers: JSON.parse(localStorage.getItem('exam_answers')||'{}'),
+      marked: JSON.parse(localStorage.getItem('exam_marked')||'[]')
+    };
+
+    // UI refs
+    const qNumber = document.getElementById('qNumber');
+    const qText = document.getElementById('qText');
+    const optionsEl = document.getElementById('options');
+    const qGrid = document.getElementById('qGrid');
+    const timerEl = document.getElementById('timer');
+    const statusText = document.getElementById('statusText');
+    const resultModal = document.getElementById('resultModal');
+    const resultSummary = document.getElementById('resultSummary');
+
+    // Populate question grid
+    function renderGrid(){
+      qGrid.innerHTML = '';
+      for(let i=0;i<STATE.totalQ;i++){
+        const box = document.createElement('div');
+        box.className = 'q-box' + (STATE.answers[i+1] !== undefined ? ' answered' : '');
+        box.textContent = i+1;
+        box.tabIndex = 0;
+        box.addEventListener('click', ()=>{ goToQuestion(i); });
+        box.addEventListener('keypress', (e)=>{ if(e.key==='Enter') goToQuestion(i); });
+        qGrid.appendChild(box);
+      }
+      document.getElementById('totalQ').textContent = STATE.totalQ;
+    }
+
+    function renderQuestion(){
+      const q = QUESTIONS[STATE.current];
+      qNumber.textContent = `Question ${STATE.current+1} of ${STATE.totalQ}`;
+      document.getElementById('qMarks').textContent = q.marks;
+      document.getElementById('qSection').textContent = `Section: ${q.section}`;
+      qText.textContent = q.text;
+
+      optionsEl.innerHTML = '';
+      q.options.forEach((opt, idx)=>{
+        const btn = document.createElement('button');
+        btn.className = 'option' + (STATE.answers[q.id]===idx ? ' selected' : '');
+        btn.type = 'button';
+        btn.innerHTML = `<span style=\"font-weight:600;margin-right:8px\">${String.fromCharCode(65+idx)}.</span> ${opt}`;
+        btn.addEventListener('click', ()=>{ selectOption(q.id, idx); });
+        optionsEl.appendChild(btn);
+      });
+
+      // update progress grid highlight
+      Array.from(qGrid.children).forEach((el, i)=>{
+        el.classList.toggle('answered', STATE.answers[i+1] !== undefined);
+      });
+    }
+
+    function goToQuestion(index){
+      STATE.current = index;
+      renderQuestion();
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function selectOption(qid, optIdx){
+      STATE.answers[qid] = optIdx;
+      localStorage.setItem('exam_answers', JSON.stringify(STATE.answers));
+      renderQuestion();
+      renderGrid();
+    }
+
+    // Navigation buttons
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ if(STATE.current < STATE.totalQ-1) goToQuestion(STATE.current+1); });
+    document.getElementById('prevBtn').addEventListener('click', ()=>{ if(STATE.current>0) goToQuestion(STATE.current-1); });
+    document.getElementById('clearBtn').addEventListener('click', ()=>{ const qid = QUESTIONS[STATE.current].id; delete STATE.answers[qid]; localStorage.setItem('exam_answers', JSON.stringify(STATE.answers)); renderQuestion(); renderGrid(); });
+    document.getElementById('markBtn').addEventListener('click', ()=>{ const id = QUESTIONS[STATE.current].id; const idx = STATE.marked.indexOf(id); if(idx===-1) STATE.marked.push(id); else STATE.marked.splice(idx,1); localStorage.setItem('exam_marked', JSON.stringify(STATE.marked)); alert('Marked for review: '+ (idx===-1)); });
+
+    // Submit flow
+    document.getElementById('submitBtn').addEventListener('click', submitExam);
+    document.getElementById('endEarly').addEventListener('click', ()=>{ if(confirm('Are you sure you want to end the exam and submit your answers?')) submitExam(); });
+    document.getElementById('closeResult').addEventListener('click', ()=>{ resultModal.classList.remove('show'); });
+
+    function submitExam(){
+      // Basic grading for sample MCQs
+      let score = 0; let total = 0; let answeredCount = 0;
+      QUESTIONS.forEach(q=>{ total += q.marks; const ans = STATE.answers[q.id]; if(ans!==undefined){ answeredCount++; if(q.answer===ans) score += q.marks; } });
+
+      resultSummary.innerHTML = `You scored <strong>${score}</strong> out of <strong>${total}</strong>.<br>Answered: ${answeredCount} / ${QUESTIONS.length}`;
+      resultModal.classList.add('show');
+      statusText.textContent = 'Submitted';
+
+      // clear storage (optional)
+      // localStorage.removeItem('exam_answers');
+    }
+
+    // Timer (30 minutes default)
+    let totalSeconds = 30*60; // 30 min
+    document.getElementById('totalTime').textContent = '30 minutes';
+
+    function updateTimer(){
+      const h = Math.floor(totalSeconds/3600); const m = Math.floor((totalSeconds%3600)/60); const s = totalSeconds%60;
+      timerEl.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      if(totalSeconds<=0){ submitExam(); clearInterval(timerInterval); }
+      totalSeconds--; 
+    }
+    const timerInterval = setInterval(updateTimer, 1000);
+
+    // Init
+    renderGrid();
+    renderQuestion();
+    updateTimer();
+
+    // Keyboard accessibility: number keys jump to question
+    document.addEventListener('keydown', (e)=>{
+      if(document.activeElement.tagName==='INPUT' || document.activeElement.tagName==='TEXTAREA') return;
+      if(e.key>='1' && e.key<='9'){
+        const idx = parseInt(e.key,10)-1; if(idx < STATE.totalQ) goToQuestion(idx);
+      }
+      if(e.key==='ArrowRight') document.getElementById('nextBtn').click();
+      if(e.key==='ArrowLeft') document.getElementById('prevBtn').click();
+    });
+
+    // Expose a function for instructors to load questions from JSON file (example)
+    // function loadQuestions(json){ /* replace QUESTIONS etc. and re-render */ }
+  </script>
+</body>
+</html>
